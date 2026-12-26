@@ -8,14 +8,39 @@ const ICONS = {
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 
-export const page = (c, comments) => {
-  const e = encodeURIComponent, tape = lines(uz(c.tape));
-  const soc = [
+const socials = c => {
+  const e = encodeURIComponent;
+  return [
     ['telegram', 'Telegram', '@' + c.telegram, 'https://t.me/' + e(c.telegram)],
     ['instagram', 'Instagram', '@' + c.instagram, `https://www.instagram.com/${e(c.instagram)}/`],
     ['youtube', 'YouTube', '@' + c.youtube, 'https://www.youtube.com/@' + e(c.youtube)],
     ['facebook', 'Facebook', 'Saidazim Sulaymanov', c.facebook],
   ];
+};
+
+// Ariza formasi: bosh sahifaning pastida ham, /kurs sahifasida ham shu.
+const ARIZA = `<form data-type="ariza">
+    <p><label for="l-name">Ism va familiya</label><input id="l-name" name="name" maxlength="80" autocomplete="name" required></p>
+    <p><label for="l-contact">Telefon yoki Telegram</label><input id="l-contact" name="contact" maxlength="80" required></p>
+    <p><label for="l-grade">Sinf</label><select id="l-grade" name="grade"><option>7-sinf</option><option>8-sinf</option><option>9-sinf</option><option>10-sinf</option><option>11-sinf</option><option>Boşqa</option></select></p>
+    <p><label for="l-subject">Fan</label><select id="l-subject" name="subject"><option>Matematika</option><option>Informatika</option><option>Dasturlaş</option><option>Hali bilmayman</option></select></p>
+    <p class="full"><label for="l-goal">Maqsadingiz (ixtiyoriy)</label><textarea id="l-goal" name="goal" rows="3" maxlength="600"></textarea></p>
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="full"><button class="btn">Arizani yuboriş</button><output></output><small>Ma’lumotlaringizni faqat men köraman.</small></p>
+  </form>`;
+
+const foot = soc => `<footer class="foot">
+  <img src="/assets/logo.png" alt="" width="52" height="56">
+  <p>Saidazim Ustoz, ${day(now()).slice(-4)}</p>
+  <ul>${soc.map(([k, n, , l]) => `<li><a href="${h(l)}" target="_blank" rel="noopener" aria-label="${n}">${svg(k)}</a></li>`).join('')}</ul>
+</footer>
+<script src="/assets/app.js"></script>
+</body>
+</html>`;
+
+export const page = (c, comments) => {
+  const tape = lines(uz(c.tape));
+  const soc = socials(c);
   // 2027-yil iyulidan boshlab "talaba" o'zi "bitiruvchi"ga aylanadi.
   const uni = Date.now() < Date.parse('2027-07-01T00:00:00+05:00') ? '4-kurs talabasi' : 'bitiruvçisi';
   return `<!DOCTYPE html>
@@ -145,24 +170,58 @@ export const page = (c, comments) => {
     <p>Ma’lumotlaringizni qoldiring, men sizga mos kurs haqida xabar beraman. Narx va jadvalni Telegramda ham sörasangiz böladi.</p>
     <a class="btn line" href="${h(soc[0][3])}" target="_blank" rel="noopener">${svg('telegram')}Telegramdan yoziş</a>
   </div>
-  <form data-type="ariza">
-    <p><label for="l-name">Ism va familiya</label><input id="l-name" name="name" maxlength="80" autocomplete="name" required></p>
-    <p><label for="l-contact">Telefon yoki Telegram</label><input id="l-contact" name="contact" maxlength="80" required></p>
-    <p><label for="l-grade">Sinf</label><select id="l-grade" name="grade"><option>7-sinf</option><option>8-sinf</option><option>9-sinf</option><option>10-sinf</option><option>11-sinf</option><option>Boşqa</option></select></p>
-    <p><label for="l-subject">Fan</label><select id="l-subject" name="subject"><option>Matematika</option><option>Informatika</option><option>Dasturlaş</option><option>Hali bilmayman</option></select></p>
-    <p class="full"><label for="l-goal">Maqsadingiz (ixtiyoriy)</label><textarea id="l-goal" name="goal" rows="3" maxlength="600"></textarea></p>
-    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <p class="full"><button class="btn">Arizani yuboriş</button><output></output><small>Ma’lumotlaringizni faqat men köraman.</small></p>
-  </form>
+  ${ARIZA}
 </section>
 </main>
 
-<footer class="foot">
-  <img src="/assets/logo.png" alt="" width="52" height="56">
-  <p>Saidazim Ustoz, ${day(now()).slice(-4)}</p>
-  <ul>${soc.map(([k, n, , l]) => `<li><a href="${h(l)}" target="_blank" rel="noopener" aria-label="${n}">${svg(k)}</a></li>`).join('')}</ul>
-</footer>
-<script src="/assets/app.js"></script>
-</body>
-</html>`;
+${foot(soc)}`;
+};
+
+// /kurs: ijtimoiy tarmoq profillariga qo'yiladigan alohida sahifa.
+export const kurs = c => {
+  const soc = socials(c);
+  return `<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Kursga yoziliş | Saidazim Ustoz</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="7–11-sinf uçun matematika, informatika va dasturlaş kurslari. Ariza qoldiring, Saidazim Ustoz sizga mos kurs haqida xabar beradi.">
+<meta name="theme-color" content="#0f1824">
+<link rel="canonical" href="https://saidazimsulaymanov.uz/kurs">
+<meta property="og:title" content="Saidazim Ustoz kurslariga yoziliş">
+<meta property="og:description" content="Matematika, informatika va dasturlaş, 7–11-sinf. Ariza qoldiring.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://saidazimsulaymanov.uz/kurs">
+<meta property="og:image" content="https://saidazimsulaymanov.uz/assets/og.jpg">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="kurs">
+<header class="hero">
+  <svg id="contours" aria-hidden="true"></svg>
+  <nav>
+    <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="40" height="43">Saidazim Ustoz</a>
+    <a class="back" href="/">Asosiy sayt</a>
+  </nav>
+  <div class="lead">
+    <div>
+      <h1>Kursga yoziliş</h1>
+      <p>${h(uz(c.intro))}</p>
+    </div>
+    <img src="/assets/saidazim-kostyum.webp" alt="Saidazim Sulaymanov" width="614" height="943">
+  </div>
+</header>
+<main>
+<section class="join">
+  <div>
+    <h2>Ariza qoldiring</h2>
+    <p>Men sizga mos kurs haqida xabar beraman. Narx va jadvalni Telegramda ham sörasangiz böladi.</p>
+    <a class="btn line" href="${h(soc[0][3])}" target="_blank" rel="noopener">${svg('telegram')}Telegramdan yoziş</a>
+  </div>
+  ${ARIZA}
+</section>
+</main>
+
+${foot(soc)}`;
 };

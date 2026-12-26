@@ -1,5 +1,5 @@
 import { db, settings, limited, now } from './lib.js';
-import { page } from './page.js';
+import { page, kurs } from './page.js';
 import { admin } from './admin.js';
 
 const out = (ok, msg, status = 200, more = {}) => Response.json({ ok, msg, ...more }, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -48,6 +48,10 @@ const route = async (req, env, ctx, url) => {
   if (url.pathname === '/api') return api(req, env, ctx);
   if (url.pathname === '/admin') return admin(req, env, url);
   const type = { 'Content-Type': 'text/html; charset=utf-8' };
+  if (/^\/kurs\/?$/i.test(url.pathname)) {
+    if (url.pathname !== '/kurs') { url.pathname = '/kurs'; return Response.redirect(url, 301); }
+    return new Response(kurs(await settings(await db(env))), { headers: { ...type, 'Cache-Control': 'no-cache' } });
+  }
   if (url.pathname !== '/') return new Response('<!DOCTYPE html><html lang="uz"><meta charset="utf-8"><title>Sahifa topilmadi</title><p>Bunday sahifa yöq. <a href="/">Boş sahifaga ötiş</a>', { status: 404, headers: type });
   const d = await db(env);
   const [c, comments] = await Promise.all([settings(d), d.all('SELECT name,role,body,at FROM comments WHERE ok=1 ORDER BY id DESC LIMIT 60')]);
