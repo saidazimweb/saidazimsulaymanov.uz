@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "saidazimsulaymanov",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  // Baza birinchi deploy paytida o'zi yaratiladi, shuning uchun ID yozilmagan.
+  "d1_databases": [{ "binding": "DB", "database_name": "saidazimsulaymanov" }],
+  "observability": { "enabled": true }
+}
