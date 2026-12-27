@@ -1,7 +1,7 @@
 // Admin panelda o'zgartiriladigan matnlar: kalit -> [nomi, boshlang'ich qiymat, ko'p qatorlimi]
 export const FIELDS = {
   tape: ["Kinolenta yozuvlari (har qatorda bittadan)", "Gulistondagi matematika ustozi\nIT mutaxassisi\nELEMENT MATH CENTER hamda MIRZAOBOD TUMANI 12-MAKTAB xodimi\nGEOGRAF, MATEMATIK, INFORMATIK", 1],
-  intro: ["Ism yonidagi qisqa jumla", "7–11-sinf o'quvchilariga matematika, informatika va dasturlashdan dars beraman.", 1],
+  intro: ["Qisqa jumla (/kurs sahifasida ko'rinadi)", "7–11-sinf o'quvchilari va abituriyentlarga matematika, informatika va dasturlashdan dars beraman.", 1],
   about: ["Men haqimda (bo'sh qator yangi xatboshi ochadi)", "O'qituvchilik bizning avlodda bor. Bilganimni boshqaga tushuntirish, murakkab narsaning birdan oydinlashganini ko'rish menga chin dildan yoqadi.\n\nBir qoidam bor: faqat o'zim tajriba orttirgan sohalardan dars beraman.", 1],
   work: ["Ish joylari (har qatorda bittadan)", "Element Math Center\nMirzaobod tumani 12-maktab", 1],
   project: ["SertifikatPro.uz haqida", "Milliy sertifikat imtihoniga tayyorgarlik ko'rish uchun aqlli platforma. Men bu loyihaning sherigi va so'zchisiman.", 1],

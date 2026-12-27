@@ -20,11 +20,15 @@ const socials = c => {
 
 // Ariza formasi: bosh sahifaning pastida ham, /kurs sahifasida ham shu.
 const ARIZA = `<form data-type="ariza">
+    <fieldset class="full"><legend>Qanday öqimoqçisiz?</legend>
+      <label><input type="radio" id="m-off" name="mode" value="Oflayn" checked>Gulistonda, oflayn</label>
+      <label><input type="radio" id="m-on" name="mode" value="Onlayn">Onlayn (guruh hali oçilmagan)</label>
+    </fieldset>
     <p><label for="l-name">Ism va familiya</label><input id="l-name" name="name" maxlength="80" autocomplete="name" required></p>
     <p><label for="l-contact">Telefon yoki Telegram</label><input id="l-contact" name="contact" maxlength="80" required></p>
-    <p><label for="l-grade">Sinf</label><select id="l-grade" name="grade"><option>7-sinf</option><option>8-sinf</option><option>9-sinf</option><option>10-sinf</option><option>11-sinf</option><option>Boşqa</option></select></p>
+    <p><label for="l-grade">Sinf</label><select id="l-grade" name="grade"><option>7-sinf</option><option>8-sinf</option><option>9-sinf</option><option>10-sinf</option><option>11-sinf</option><option value="Boşqa">Abituriyent yoki boşqa</option></select></p>
     <p><label for="l-subject">Fan</label><select id="l-subject" name="subject"><option>Matematika</option><option>Informatika</option><option>Dasturlaş</option><option>Hali bilmayman</option></select></p>
-    <p class="full"><label for="l-goal">Maqsadingiz (ixtiyoriy)</label><textarea id="l-goal" name="goal" rows="3" maxlength="600"></textarea></p>
+    <input type="hidden" id="l-goal" name="goal">
     <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="full"><button class="btn">Arizani yuboriş</button><output></output><small>Ma’lumotlaringizni faqat men köraman.</small></p>
   </form>`;
@@ -49,10 +53,10 @@ export const page = (c, comments) => {
 <meta charset="utf-8">
 <title>Saidazim Ustoz</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Saidazim Sulaymanov: Gulistondagi matematika ustozi va IT mutaxassisi. Barça ijtimoiy tarmoqlari, SertifikatPro.uz va KitobchaPrint loyihalari, kursga yoziliş.">
+<meta name="description" content="Saidazim Sulaymanov: Gulistondagi matematika ustozi. 3 savolli bepul testni yeçing va qaysi mavzuda adaşayotganingizni biling.">
 <meta name="theme-color" content="#0f1824">
 <meta property="og:title" content="Saidazim Sulaymanov, matematika ustozi">
-<meta property="og:description" content="Barça ijtimoiy tarmoqlarim, loyihalarim va kursga yoziliş bitta sahifada.">
+<meta property="og:description" content="3 ta savolli bepul testni yeçing va qaysi mavzuda adaşayotganingizni biling.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://saidazimsulaymanov.uz/">
 <meta property="og:image" content="https://saidazimsulaymanov.uz/assets/og.jpg">
@@ -66,14 +70,15 @@ export const page = (c, comments) => {
     <a class="brand" href="#top" id="top"><img src="/assets/logo.png" alt="" width="40" height="43">Saidazim Ustoz</a>
     <a class="hide" href="#haqimda">Men haqimda</a>
     <a class="hide" href="#loyiha">Loyihalar</a>
-    <a class="hide" href="#fikrlar">Fikrlar</a>
-    <a class="btn small" href="#yozilish">Kursga yoziliş</a>
+    <a class="hide" href="#yozilish">Kursga yoziliş</a>
+    <a class="btn small" href="#test">Testni boşlaş</a>
   </nav>
   <div class="stage">
     <img class="mount" src="/assets/tog.webp" alt="" width="2400" height="620">
     <div class="say">
-      <h1>Saidazim Sulaymanov</h1>
-      <p>${h(uz(c.intro))}</p>
+      <h1>7–11-sinf va abituriyentlar uçun matematika</h1>
+      <p>Men Saidazim Sulaymanov, Gulistondagi ustozman. 3 ta savolga javob bering va qaysi mavzuda adaşayotganingizni bilib oling.</p>
+      <a class="btn" href="#test">Bepul testdan boşlaş</a>
     </div>
     <div class="peak">
       <img src="/assets/saidazim-kostyum.webp" alt="Saidazim Sulaymanov" width="614" height="943">
@@ -81,19 +86,35 @@ export const page = (c, comments) => {
   </div>
 </header>
 
+<main>
+<section class="test" id="test">
+  <div>
+    <h2>60 soniyalik tuzoq testi</h2>
+    <p>3 ta savol. Baho qöyilmaydi: natijada qaysi mavzuni takrorlaş kerakligi çiqadi.</p>
+  </div>
+  <div class="quiz" id="quiz" aria-live="polite"></div>
+</section>
+
+<section class="path" id="yol">
+  <div>
+    <h2>Qanday öqimoqçisiz?</h2>
+    <div class="ways">
+      <a href="#yozilish" data-mode="Oflayn"><b>Gulistonda, oflayn</b><span>Yuzma-yuz dars. 7–11-sinf va abituriyentlar uçun.</span></a>
+      <a href="#yozilish" data-mode="Onlayn"><b>Onlayn</b><span>10–11-sinf va abituriyentlar uçun. Guruh hali oçilmagan, ariza qoldirsangiz, oçilganda xabar beraman.</span></a>
+    </div>
+  </div>
+  <div>
+    <h2>Ota-onalarga</h2>
+    <p>Farzandingizdan testni yeçib, natijasini sizga yuborişni sörang. Unda aynan qaysi mavzu takrorlaniş kerakligi yozilgan böladi.</p>
+    <p>Narx, jadval va dars joyini Telegramda söraşingiz mumkin.</p>
+    <a class="btn" id="parent" href="${h(soc[0][3])}" target="_blank" rel="noopener">Ustozdan söraş</a>
+  </div>
+</section>
+
 <section class="film" aria-label="Qisqaça men haqimda">
   <div class="reel" style="--t:${Math.max(20, tape.length * 8)}s">
     ${[0, 1, 2, 3].map(i => `<ul${i ? ' aria-hidden="true"' : ''}>${tape.map(t => `<li>${h(t)}</li>`).join('')}</ul>`).join('\n    ')}
   </div>
-</section>
-
-<main>
-<section class="social" id="tarmoqlar">
-  <h2>Meni şu yerlarda topasiz</h2>
-  <ul>
-    ${soc.map(([k, n, u, l]) => `<li><a href="${h(l)}" target="_blank" rel="noopener">${svg(k)}<b>${n}</b><span>${h(u)}</span></a></li>`).join('\n    ')}
-  </ul>
-  <p>Email: <a href="mailto:${h(c.email)}">${h(c.email)}</a></p>
 </section>
 
 <section class="about" id="haqimda">
@@ -106,6 +127,33 @@ export const page = (c, comments) => {
       <div><dt>Işlayman</dt>${lines(uz(c.work)).map(w => `<dd>${h(w)}</dd>`).join('')}</div>
       <div><dt>Ta’lim</dt><dd>Guliston davlat universiteti, ${uni}</dd></div>
     </dl>
+  </div>
+</section>
+
+<section class="join" id="yozilish">
+  <div>
+    <h2>Kursga yoziliş</h2>
+    <p>Arizani özim öqiyman va siz qoldirgan telefon yoki Telegram orqali kurs, narx va jadval haqida yozaman.</p>
+    <a class="btn line" href="${h(soc[0][3])}" target="_blank" rel="noopener">${svg('telegram')}Telegramdan yoziş</a>
+  </div>
+  ${ARIZA}
+</section>
+
+<section class="talk" id="fikrlar"${comments.length < 3 ? ' hidden' : ''}>
+  <div>
+    <h2>Öquvçilarim nima deydi?</h2>
+    <p>Mendan dars olgan bölsangiz, fikringizni yozib qoldiring.</p>
+    <form data-type="izoh">
+      <label for="c-name">Ismingiz</label><input id="c-name" name="name" maxlength="60" autocomplete="name" required>
+      <label for="c-role">Siz kimsiz?</label>
+      <select id="c-role" name="role"><option>Öquvçi</option><option>Ota-ona</option><option>Hamkasb</option><option>Mehmon</option></select>
+      <label for="c-body">Fikringiz</label><textarea id="c-body" name="body" rows="4" maxlength="800" required></textarea>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn">Fikrni yuboriş</button><output></output>
+    </form>
+  </div>
+  <div id="list">
+    ${comments.length ? comments.map(x => `<blockquote><p>${nl(x.body)}</p><footer><b>${h(x.name)}</b> ${h(x.role)}, ${day(x.at)}</footer></blockquote>`).join('\n    ') : '<p class="empty">Hali fikr yozilmagan. Birinçi bölib siz yozing.</p>'}
   </div>
 </section>
 
@@ -146,31 +194,12 @@ export const page = (c, comments) => {
   </div>
 </section>
 
-<section class="talk" id="fikrlar">
-  <div>
-    <h2>Öquvçilarim nima deydi?</h2>
-    <p>Mendan dars olgan bölsangiz, fikringizni yozib qoldiring.</p>
-    <form data-type="izoh">
-      <label for="c-name">Ismingiz</label><input id="c-name" name="name" maxlength="60" autocomplete="name" required>
-      <label for="c-role">Siz kimsiz?</label>
-      <select id="c-role" name="role"><option>Öquvçi</option><option>Ota-ona</option><option>Hamkasb</option><option>Mehmon</option></select>
-      <label for="c-body">Fikringiz</label><textarea id="c-body" name="body" rows="4" maxlength="800" required></textarea>
-      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn">Fikrni yuboriş</button><output></output>
-    </form>
-  </div>
-  <div id="list">
-    ${comments.length ? comments.map(x => `<blockquote><p>${nl(x.body)}</p><footer><b>${h(x.name)}</b> ${h(x.role)}, ${day(x.at)}</footer></blockquote>`).join('\n    ') : '<p class="empty">Hali fikr yozilmagan. Birinçi bölib siz yozing.</p>'}
-  </div>
-</section>
-
-<section class="join" id="yozilish">
-  <div>
-    <h2>Kursga yoziliş</h2>
-    <p>Ma’lumotlaringizni qoldiring, men sizga mos kurs haqida xabar beraman. Narx va jadvalni Telegramda ham sörasangiz böladi.</p>
-    <a class="btn line" href="${h(soc[0][3])}" target="_blank" rel="noopener">${svg('telegram')}Telegramdan yoziş</a>
-  </div>
-  ${ARIZA}
+<section class="social" id="tarmoqlar">
+  <h2>Meni şu yerlarda topasiz</h2>
+  <ul>
+    ${soc.map(([k, n, u, l]) => `<li><a href="${h(l)}" target="_blank" rel="noopener">${svg(k)}<b>${n}</b><span>${h(u)}</span></a></li>`).join('\n    ')}
+  </ul>
+  <p>Email: <a href="mailto:${h(c.email)}">${h(c.email)}</a></p>
 </section>
 </main>
 
