@@ -28,6 +28,10 @@
     form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input') && i < sets.length - 1) { e.preventDefault(); show(i + 1, true); } });
     const net = t => { $('net').hidden = !t; $('net').textContent = t; };
     form.addEventListener('submit', async e => {
+      if ('open' in form.dataset) {
+        if (navigator.onLine === false) { e.preventDefault(); net('Internet yöq, javoblar şu telefonda saqlandi. Ulangaç, tugmani qayta bosing.'); }
+        return;
+      }
       e.preventDefault();
       $('send').disabled = true; net('');
       try {

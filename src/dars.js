@@ -22,7 +22,7 @@ const base = async env => {
   ready ??= env.DARS.batch([
     'CREATE TABLE IF NOT EXISTS groups(id INTEGER PRIMARY KEY, name TEXT NOT NULL, link TEXT DEFAULT \'\')',
     'CREATE TABLE IF NOT EXISTS students(id INTEGER PRIMARY KEY, g INTEGER NOT NULL, nick TEXT NOT NULL, code TEXT UNIQUE NOT NULL, ok INTEGER DEFAULT 0)',
-    'CREATE TABLE IF NOT EXISTS lessons(id INTEGER PRIMARY KEY, g INTEGER NOT NULL, topic TEXT NOT NULL, at INTEGER NOT NULL, summary TEXT, hw TEXT, pdf TEXT, video TEXT, raw TEXT, test TEXT, pub INTEGER DEFAULT 0)',
+    'CREATE TABLE IF NOT EXISTS lessons(id INTEGER PRIMARY KEY, g INTEGER NOT NULL, topic TEXT NOT NULL, at INTEGER NOT NULL, summary TEXT, hw TEXT, pdf TEXT, video TEXT, raw TEXT, test TEXT, pub INTEGER DEFAULT 0, open INTEGER DEFAULT 0)',
     'CREATE TABLE IF NOT EXISTS results(s INTEGER, l INTEGER, first INTEGER, last INTEGER, total INTEGER, tries INTEGER, answers TEXT, at INTEGER, PRIMARY KEY(s,l))',
     'CREATE TABLE IF NOT EXISTS marks(s INTEGER, l INTEGER, came INTEGER DEFAULT 0, hw INTEGER DEFAULT 0, PRIMARY KEY(s,l))',
     'CREATE TABLE IF NOT EXISTS hits(who TEXT, what TEXT, at INTEGER)',
@@ -56,10 +56,36 @@ const student = async (req, env, d) => {
   return st && same(m[3], await hmac(env.ADMIN_PASSWORD, `dars:${st.id}:${m[2]}:${st.code}`)) ? st : null;
 };
 
+const testForm = (qs, key, open) => `<form id="test" method="post" data-key="${key}"${open ? ' data-open' : ''}><p id="step" class="soft">${qs.length} ta savol. Bilmaganingizni böş qoldiring.</p>
+${qs.map((q, i) => `<fieldset><legend><span class="soft">${i + 1}-savol</span><span class="q">${rich(q.text)}</span></legend>${q.options.length ? q.options.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${letter(k)}"><b>${letter(k)}</b><span>${rich(o)}</span></label>`).join('') : `<label class="num">Javobingiz<input name="q${i}" maxlength="40" autocomplete="off" placeholder="masalan, -2,5 yoki 3/4"></label>`}</fieldset>`).join('\n')}
+<div class="nav"><button type="button" id="prev" class="quiet" hidden>Orqaga</button><button type="button" id="nxt" class="go" hidden>Keyingisi</button><button id="send" class="go">Testni topşiriş</button></div><p id="net" class="msg bad" role="status" hidden></p></form>`;
+const answers = async (req, qs) => { const f = await req.formData(); return qs.map((_, i) => { const v = f.get('q' + i); return typeof v === 'string' ? v.trim().slice(0, 40) : ''; }); };
+const repeat = (qs, ans) => { const t = [...new Set(qs.filter((q, i) => q.topic && !check(q, ans[i])).map(q => q.topic))]; return t.length ? `<p class="msg bad">Takrorlang: ${t.map(rich).join(', ')}</p>` : ''; };
+const review = (qs, ans) => `<ol class="res">${qs.map((q, i) => { const ok = check(q, ans[i]); return `<li class="${ok ? '' : 'bad'}"><div class="q">${rich(q.text)}</div><p>${ok ? 'Töğri: ' : `Siz: ${ans[i] ? rich(ans[i]) : 'javob bermadingiz'}. Töğrisi: `}<b>${rich(q.answer)}${q.options.length ? ') ' + rich(q.options['ABCDEF'.indexOf(q.answer)] ?? '') : ''}</b></p>${!ok && q.note ? `<p>${rich(q.note)}</p>` : ''}</li>`; }).join('')}</ol>`;
+const files = l => link(l.pdf) || link(l.video) ? `<section><h2>Materiallar</h2><ul class="list">${link(l.pdf) ? `<li><a href="${h(l.pdf)}" target="_blank" rel="noopener"><b>PDF konspekt</b><span>Bir marta yuklab, internetsiz öqiysiz</span></a></li>` : ''}${link(l.video) ? `<li><a href="${h(l.video)}" target="_blank" rel="noopener"><b>Dars yozuvi</b><span>Trafik kam ketişi uçun sifatni 360p qiling</span></a></li>` : ''}</ul></section>` : '';
+
+// Ochiq (demo) dars: kodsiz ochiladi, javoblar hech qayerda saqlanmaydi.
+const openLesson = async (req, d, id, test) => {
+  const l = await d.one('SELECT l.*,g.link FROM lessons l JOIN groups g ON g.id=l.g WHERE l.id=? AND l.open=1', id);
+  if (!l) return page('Topilmadi', '<h1>Bu dars hozir yopiq</h1><p><a href="/">Boş sahifa</a></p>', null, 404);
+  const qs = l.test ? JSON.parse(l.test) : [], url = `/dars/ochiq/${l.id}`, back = `<p class="back"><a href="${url}">Darsga qaytiş</a></p>`;
+  const join = '<section class="next"><h1>Guruhda davom etasizmi?</h1><p>Ariza qoldiring, ustoz özi yozadi.</p><p class="when"><a class="go" href="/kurs?m=DEMO">Guruhga yoziliş</a></p></section>';
+  if (test && qs.length && req.method === 'POST') {
+    const ans = await answers(req, qs), good = qs.filter((q, i) => check(q, ans[i])).length;
+    return page('Natija', `<div id="done" data-key="ochiq-${l.id}-${qs.length}">${back}<h1>${good} / ${qs.length} ta töğri</h1>${repeat(qs, ans)}\n${review(qs, ans)}<a class="more" href="${url}/test">Qayta yeçiş</a></div>${join}`);
+  }
+  if (test && qs.length) return page('Test', `${back}<h1>${rich(l.topic)}</h1>${testForm(qs, `ochiq-${l.id}-${qs.length}`, true)}`);
+  return page(l.topic, `<h1>${rich(l.topic)}</h1><p class="soft">Bepul demo dars, Saidazim Sulaymanov</p>${link(l.link) ? `<p><a class="go" href="${h(l.link)}" target="_blank" rel="noopener">Darsga kiriş</a></p>` : ''}
+${l.summary ? `<section class="text">${rich(l.summary)}</section>` : ''}${files(l)}${qs.length ? `<section><h2>Özingizni tekşiring</h2><p>${qs.length} ta savol. Kod ham, ism ham kerak emas.</p><p><a class="go" href="${url}/test">Testni boşlaş</a></p></section>` : ''}${join}`);
+};
+
 export const dars = async (req, env, url) => {
   if ((env.ADMIN_PASSWORD ?? '').length < 8) return page('Sozlanmagan', '<h1>Platforma hali sozlanmagan</h1>', null, 503);
   const d = await base(env), path = url.pathname.replace(/\/+$/, ''), post = req.method === 'POST';
   if (post && req.headers.get('Origin') !== url.origin) return page('Xato', '<h1>Sörov rad etildi</h1>', null, 403);
+
+  const o = /^\/dars\/ochiq\/(\d{1,9})(\/test)?$/.exec(path);
+  if (o) return openLesson(req, d, +o[1], !!o[2]);
 
   if (post && path === '/dars/kirish') {
     if (await limited(d, env, req, 'kod', 40, 900)) return login('Urinişlar köpayib ketdi. 15 daqiqadan keyin kiring.', 429);
@@ -98,29 +124,26 @@ ${past.length ? `<section><h2>Ötgan darslar</h2><ul class="list">${past.map(l =
     return go(`/dars/${l.id}#vazifa`);
   }
   if (post && m[2] === 'test' && qs.length) {
-    const f = await req.formData();
-    const ans = qs.map((_, i) => { const v = f.get('q' + i); return typeof v === 'string' ? v.trim().slice(0, 40) : ''; });
+    const ans = await answers(req, qs);
     const score = qs.reduce((n, q, i) => n + check(q, ans[i]), 0);
     await d.run('INSERT INTO results(s,l,first,last,total,tries,answers,at) VALUES(?,?,?,?,?,1,?,?) ON CONFLICT(s,l) DO UPDATE SET last=excluded.last,total=excluded.total,tries=tries+1,answers=excluded.answers,at=excluded.at', st.id, l.id, score, score, qs.length, JSON.stringify(ans), now());
     return go(`/dars/${l.id}/natija`);
   }
   if (post) return page('Xato', '<h1>Notöğri sörov</h1>', st, 405);
 
-  if (m[2] === 'test' && qs.length) return page('Test', `${back}<h1>${rich(l.topic)}</h1><form id="test" method="post" data-key="${st.id}-${l.id}-${qs.length}"><p id="step" class="soft">${qs.length} ta savol. Bilmaganingizni böş qoldiring.</p>
-${qs.map((q, i) => `<fieldset><legend><span class="soft">${i + 1}-savol</span><span class="q">${rich(q.text)}</span></legend>${q.options.length ? q.options.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${letter(k)}"><b>${letter(k)}</b><span>${rich(o)}</span></label>`).join('') : `<label class="num">Javobingiz<input name="q${i}" maxlength="40" autocomplete="off" placeholder="masalan, -2,5 yoki 3/4"></label>`}</fieldset>`).join('\n')}
-<div class="nav"><button type="button" id="prev" class="quiet" hidden>Orqaga</button><button type="button" id="nxt" class="go" hidden>Keyingisi</button><button id="send" class="go">Testni topşiriş</button></div><p id="net" class="msg bad" role="status" hidden></p></form>`, st);
+  if (m[2] === 'test' && qs.length) return page('Test', `${back}<h1>${rich(l.topic)}</h1>${testForm(qs, `${st.id}-${l.id}-${qs.length}`)}`, st);
 
   if (m[2] === 'natija') {
     if (!res || !qs.length) return go(`/dars/${l.id}`);
-    const ans = JSON.parse(res.answers), good = qs.map((q, i) => check(q, ans[i])), topics = [...new Set(qs.filter((q, i) => !good[i] && q.topic).map(q => q.topic))];
-    return page('Natija', `<div id="done" data-key="${st.id}-${l.id}-${qs.length}">${back}<h1>${good.filter(Boolean).length} / ${qs.length} ta töğri</h1>${res.tries > 1 ? `<p class="soft">Birinçi urinişda: ${res.first}. Ustoz birinçi natijani ham köradi.</p>` : ''}${topics.length ? `<p class="msg bad">Takrorlang: ${topics.map(rich).join(', ')}</p>` : ''}
-<ol class="res">${qs.map((q, i) => `<li class="${good[i] ? '' : 'bad'}"><div class="q">${rich(q.text)}</div><p>${good[i] ? 'Töğri: ' : `Siz: ${ans[i] ? rich(ans[i]) : 'javob bermadingiz'}. Töğrisi: `}<b>${rich(q.answer)}${q.options.length ? ') ' + rich(q.options['ABCDEF'.indexOf(q.answer)] ?? '') : ''}</b></p>${!good[i] && q.note ? `<p>${rich(q.note)}</p>` : ''}</li>`).join('')}</ol><a class="go" href="/dars/${l.id}/test">Qayta yeçiş</a></div>`, st);
+    const ans = JSON.parse(res.answers), good = qs.filter((q, i) => check(q, ans[i])).length;
+    return page('Natija', `<div id="done" data-key="${st.id}-${l.id}-${qs.length}">${back}<h1>${good} / ${qs.length} ta töğri</h1>${res.tries > 1 ? `<p class="soft">Birinçi urinişda: ${res.first}. Ustoz birinçi natijani ham köradi.</p>` : ''}${repeat(qs, ans)}
+${review(qs, ans)}<a class="go" href="/dars/${l.id}/test">Qayta yeçiş</a></div>`, st);
   }
   if (m[2]) return go(`/dars/${l.id}`);
   const mk = await d.one('SELECT hw FROM marks WHERE s=? AND l=?', st.id, l.id);
   return page(l.topic, `<p class="back"><a href="/dars">Darslarim</a></p><h1>${rich(l.topic)}</h1><p class="soft">${time(l.at)}</p>
 ${l.summary ? `<section class="text">${rich(l.summary)}</section>` : '<p>Konspekt darsdan keyin çiqadi.</p>'}
-${link(l.pdf) || link(l.video) ? `<section><h2>Materiallar</h2><ul class="list">${link(l.pdf) ? `<li><a href="${h(l.pdf)}" target="_blank" rel="noopener"><b>PDF konspekt</b><span>Bir marta yuklab, internetsiz öqiysiz</span></a></li>` : ''}${link(l.video) ? `<li><a href="${h(l.video)}" target="_blank" rel="noopener"><b>Dars yozuvi</b><span>Trafik kam ketişi uçun sifatni 360p qiling</span></a></li>` : ''}</ul></section>` : ''}
+${files(l)}
 ${qs.length ? `<section><h2>Test</h2><p>${res ? `Birinçi natija: <b>${res.first} / ${res.total}</b>` : `${qs.length} ta savol. Natijasi darhol çiqadi.`}</p><p class="row"><a class="go" href="/dars/${l.id}/test">${res ? 'Qayta yeçiş' : 'Testni boşlaş'}</a>${res ? `<a class="more" href="/dars/${l.id}/natija">Xatolarim</a>` : ''}</p></section>` : ''}
 ${l.hw ? `<section id="vazifa"><h2>Uy vazifasi</h2><div class="text">${rich(l.hw)}</div><p class="soft">Yeçim rasmini Telegram orqali ustozga yuboring, keyin şu yerda belgilang.</p><form method="post" action="/dars/${l.id}/vazifa"><button class="${mk?.hw ? 'quiet' : 'go'}">${mk?.hw ? 'Bajarilgan. Bekor qiliş' : 'Bajardim'}</button></form></section>` : ''}`, st);
 };
@@ -177,9 +200,9 @@ export const teacher = async (req, env, url) => {
       else if (t.errors.length || (raw && !t.questions.length)) err = 'Testda xato bor: ' + (t.errors.map(e => `${e.n ? e.n + '-savol: ' : ''}${e.message}`).slice(0, 6).join(' ') || 'savollar topilmadi.');
       else if (t.questions.length > 60) err = 'Bitta testda köpi bilan 60 ta savol böladi.';
       else {
-        const v = [p('topic', 120), at, p('summary', 20000), p('hw', 5000), p('pdf', 400), p('video', 400), raw, t.questions.length ? JSON.stringify(t.questions) : null, p('pub') ? 1 : 0];
-        if (id) { await d.run('UPDATE lessons SET topic=?,at=?,summary=?,hw=?,pdf=?,video=?,raw=?,test=?,pub=? WHERE id=? AND g=?', ...v, id, g); return to('l=' + id); }
-        const r = await d.run('INSERT INTO lessons(topic,at,summary,hw,pdf,video,raw,test,pub,g) VALUES(?,?,?,?,?,?,?,?,?,?)', ...v, g);
+        const v = [p('topic', 120), at, p('summary', 20000), p('hw', 5000), p('pdf', 400), p('video', 400), raw, t.questions.length ? JSON.stringify(t.questions) : null, p('pub') ? 1 : 0, p('open') ? 1 : 0];
+        if (id) { await d.run('UPDATE lessons SET topic=?,at=?,summary=?,hw=?,pdf=?,video=?,raw=?,test=?,pub=?,open=? WHERE id=? AND g=?', ...v, id, g); return to('l=' + id); }
+        const r = await d.run('INSERT INTO lessons(topic,at,summary,hw,pdf,video,raw,test,pub,open,g) VALUES(?,?,?,?,?,?,?,?,?,?,?)', ...v, g);
         return to('l=' + r.meta.last_row_id);
       }
     } else if (act === 'l-del') {
@@ -211,7 +234,7 @@ export const teacher = async (req, env, url) => {
   const ss = await d.all('SELECT * FROM students WHERE g=? ORDER BY nick', gid);
 
   if (saved || url.searchParams.has('yangi') || (err && p('do') === 'l-save')) {
-    const f = err ? { topic: p('topic'), at: 0, atv: p('at', 16), summary: p('summary', 20000), hw: p('hw', 5000), pdf: p('pdf', 400), video: p('video', 400), raw: p('raw', 40000), pub: p('pub') ? 1 : 0 } : saved ?? { topic: '', summary: '', hw: '', pdf: '', video: '', raw: '', pub: 0 };
+    const f = err ? { topic: p('topic'), at: 0, atv: p('at', 16), summary: p('summary', 20000), hw: p('hw', 5000), pdf: p('pdf', 400), video: p('video', 400), raw: p('raw', 40000), pub: p('pub') ? 1 : 0, open: p('open') ? 1 : 0 } : saved ?? { topic: '', summary: '', hw: '', pdf: '', video: '', raw: '', pub: 0 };
     const qs = saved?.test ? JSON.parse(saved.test) : [];
     const [rs, mk] = saved ? await Promise.all([d.all('SELECT * FROM results WHERE l=?', lid), d.all('SELECT * FROM marks WHERE l=?', lid)]) : [[], []];
     const R = new Map(rs.map(r => [r.s, r])), M = new Map(mk.map(r => [r.s, r]));
@@ -224,7 +247,7 @@ ${field('topic', 'Mavzu', f.topic, 'maxlength="120" required')}${field('at', 'Sa
 ${area('summary', 'Konspekt', f.summary, 8, '<small>Daraja: x^2, kasr: {3}/{4}, ildiz: sqrt(16)</small>')}${area('hw', 'Uy vazifasi', f.hw, 3)}
 ${field('pdf', 'PDF havolasi', f.pdf, 'placeholder="https://"')}${field('video', 'YouTube yozuvi havolasi', f.video, 'placeholder="https://"')}
 ${area('raw', 'Test savollari', f.raw, 14, `<details><summary>Namuna</summary><pre>${h(NAMUNA)}</pre></details>`)}
-<label class="tick"><input type="checkbox" name="pub" value="1"${f.pub ? ' checked' : ''}>Öquvçilarga körinsin</label><p><button>Saqlaş</button></p></form></article>
+<label class="tick"><input type="checkbox" name="pub" value="1"${f.pub ? ' checked' : ''}>Öquvçilarga körinsin</label><label class="tick"><input type="checkbox" name="open" value="1"${f.open ? ' checked' : ''}>Oçiq dars: kodsiz, havola orqali hamma köradi</label>${saved?.open ? `<p>Havola: <a href="/dars/ochiq/${lid}" target="_blank">${url.host}/dars/ochiq/${lid}</a></p>` : ''}<p><button>Saqlaş</button></p></form></article>
 ${qs.length ? `<article><h2>Test körinişi (${qs.length} ta savol)</h2><ol class="prev">${qs.map(q => `<li>${rich(q.text)}${q.options.length ? '<br>' + q.options.map((o, i) => `<span${letter(i) === q.answer ? ' class="yes"' : ''}>${letter(i)}) ${rich(o)}</span>`).join(' ') : ''}<br><small>Javob: ${rich(q.answer)}</small></li>`).join('')}</ol></article>` : ''}
 ${saved ? btn('l-del', { id: lid, g: gid }, 'Darsni öçiriş', 'Dars, natijalar va davomat öçirilsinmi? Qaytarib bölmaydi.') : ''}`);
   }
