@@ -23,3 +23,5 @@ fieldset{border:0;margin:0;padding:18px 0 8px}legend{padding:0}legend span{displ
 sup,sub{line-height:0;font-size:.65em}.fr{display:inline-grid!important;justify-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em}.fr>*{display:block}.fr>*+*{border-top:2px solid;padding:0 .25em;justify-self:stretch;text-align:center}.rt::before{content:'√';margin-left:-.02em}.rt{display:inline!important;text-decoration:overline;text-decoration-thickness:2px}
 section+.next,#done+.next{margin-top:40px}
 html{overflow-x:clip}
+.enter{max-width:520px;margin-top:3vh}.card{background:#fff;border-radius:8px;padding:20px 18px;margin-top:20px}.card h2{margin:0}.card label{margin-top:12px}.card .soft{margin-bottom:0}.ways{margin-top:12px}
+.how{max-width:520px;margin:44px auto 0}.how ol{margin:0;padding-left:22px}.how li{padding:6px 0}header .quiet{color:#fff}

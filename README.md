@@ -23,3 +23,5 @@ Shaxsiy sayt: Cloudflare Workers (JavaScript) va D1 baza. Bepul tarifga mo'ljall
 ## Onlayn dars bazasi
 
 `onlayn-dars` alohida D1 bazasi, Yevropa Ittifoqi hududida saqlanadi. Jadvallar birinchi so'rovda o'zi yaratiladi. Telefon, to'liq familiya va rasm yig'ilmaydi.
+
+Rollar: boş ustoz (`ADMIN_PASSWORD`) va öqituvçilar (12 belgili kalit, bazada faqat SHA-256 izi). Öqituvçi `/ustoz` dan kiradi va faqat öz guruhlarini köradi. Qöllanma: `public/assets/dars/qollanma.pdf`.

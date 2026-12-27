@@ -36,6 +36,7 @@ const ARIZA = `<form data-type="ariza">
 const foot = soc => `<footer class="foot">
   <img src="/assets/logo.png" alt="" width="52" height="56">
   <p>Saidazim Ustoz, ${day(now()).slice(-4)}</p>
+  <p><a href="/dars">Onlayn darslar</a></p>
   <ul>${soc.map(([k, n, , l]) => `<li><a href="${h(l)}" target="_blank" rel="noopener" aria-label="${n}">${svg(k)}</a></li>`).join('')}</ul>
 </footer>
 <script src="/assets/app.js"></script>
@@ -71,6 +72,7 @@ export const page = (c, comments) => {
     <a class="hide" href="#haqimda">Men haqimda</a>
     <a class="hide" href="#loyiha">Loyihalar</a>
     <a class="hide" href="#yozilish">Kursga yoziliş</a>
+    <a class="hide" href="/dars">Onlayn darslar</a>
     <a class="btn small" href="#test">Testni boşlaş</a>
   </nav>
   <div class="stage">

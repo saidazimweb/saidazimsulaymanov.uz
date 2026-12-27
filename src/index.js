@@ -47,6 +47,7 @@ const api = async (req, env, ctx) => {
 const route = async (req, env, ctx, url) => {
   if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return Response.redirect(url, 301); }
   if (url.pathname === '/api') return api(req, env, ctx);
+  if (/^\/ustoz\/?$/i.test(url.pathname)) return new Response(null, { status: 302, headers: { Location: '/admin/dars' } });
   if (url.pathname === '/admin/dars') return teacher(req, env, url);
   if (/^\/dars(\/|$)/.test(url.pathname)) return dars(req, env, url);
   if (url.pathname === '/admin') return admin(req, env, url);
