@@ -89,7 +89,7 @@ export const page = (c, comments) => {
 <main>
 <section class="test" id="test">
   <div>
-    <h2>60 soniyalik tuzoq testi</h2>
+    <h2>60 soniyalik test</h2>
     <p>3 ta savol. Baho qöyilmaydi: natijada qaysi mavzuni takrorlaş kerakligi çiqadi.</p>
   </div>
   <div class="quiz" id="quiz" aria-live="polite"></div>

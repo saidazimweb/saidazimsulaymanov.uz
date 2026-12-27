@@ -35,7 +35,7 @@
     p.textContent = f.get('body'); b.textContent = f.get('name');
     ft.append(b, ' ' + f.get('role') + ', hozir'); q.append(p, ft); list.prepend(q);
   };
-  // ===== Tuzoq testi. Savol qöşiş uçun Q ga yangi qator yozing. =====
+  // ===== Test. Savol qöşiş uçun Q ga yangi qator yozing. =====
   const SITE = 'https://saidazimsulaymanov.uz/', TG = document.getElementById('parent')?.href;
   const Q = {
     minus: { html: '−3<sup>2</sup> = ?', text: '−3²', opts: ['9', '−9'], ok: '−9', topic: 'Minus va daraja tartibi',
@@ -63,12 +63,12 @@
       quiz.innerHTML = '<h3 tabindex="-1">Avval sinfingizni tanlang</h3><div class="opts">' + GRADES.map(g => '<button data-g="' + g + '">' + g + '</button>').join('') + '</div>';
     } else if (!done()) {
       const n = st.ans.length, q = Q[keys()[n]];
-      quiz.innerHTML = bar(n + 1) + '<h3 tabindex="-1">Javobi neçaga teng?</h3><div class="expr">' + q.html + '</div><div class="opts">' + q.opts.map(o => '<button data-a="' + o + '">' + o + '</button>').join('') + '<button class="idk" data-a="?">Bilmayman</button></div>';
+      quiz.innerHTML = bar(n + 1) + '<h3 tabindex="-1">Javobi neçaga teng?</h3><div class="expr"><span>' + q.html + '</span></div><div class="opts">' + q.opts.map(o => '<button data-a="' + o + '">' + o + '</button>').join('') + '<button class="idk" data-a="?">Bilmayman</button></div>';
     } else {
       const w = wrong();
       const msg = 'Salom ustoz! Men saytdagi testni yeçdim.\nSinfim: ' + st.grade + '\n' + (w.length ? 'Takrorlaşim kerak: ' + topics() : 'Uçala savolga töğri javob berdim.') + (code ? '\nKod: ' + code : '');
       const par = 'Men matematika testini yeçdim. ' + (w.length ? 'Takrorlaşim kerak bölgan mavzular: ' + topics() + '.' : 'Uçala savolga töğri javob berdim.') + ' Saidazim ustozning sayti:';
-      quiz.innerHTML = '<h3 tabindex="-1">' + (w.length ? w.length + ' ta mavzuni takrorlaş kerak' : 'Uçala tuzoqdan ham ötdingiz') + '</h3><ul class="res">' +
+      quiz.innerHTML = '<h3 tabindex="-1">' + (w.length ? w.length + ' ta mavzuni takrorlaş kerak' : 'Uçala savolga töğri javob berdingiz') + '</h3><ul class="res">' +
         keys().map((k, i) => { const q = Q[k], bad = st.ans[i] !== q.ok; return '<li class="' + (bad ? 'bad' : 'good') + '"><b>' + q.topic + '</b>' + q.text + ' = ' + q.ok + '. ' + (bad ? (st.ans[i] === '?' ? '' : 'Siz ' + st.ans[i] + ' dedingiz. ') + q.why + (q.reel ? '<br><a href="' + q.reel + '" target="_blank" rel="noopener">Videoda köriş</a>' : '') : 'Töğri topdingiz.') + '</li>'; }).join('') +
         '</ul><div class="acts"><a class="btn" target="_blank" rel="noopener" href="' + TG + '?text=' + encodeURIComponent(msg) + '">Natijani ustozga yuboriş</a><a class="btn line" target="_blank" rel="noopener" href="' + share(SITE + '?m=OTA#yol', par) + '">Ota-onamga yuboriş</a><button class="again">Qayta yeçiş</button></div>';
       const sel = document.getElementById('l-grade');
