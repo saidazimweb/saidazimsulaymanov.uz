@@ -1,6 +1,7 @@
 import { db, settings, limited, now } from './lib.js';
 import { page, kurs } from './page.js';
 import { admin } from './admin.js';
+import { dars, teacher } from './dars.js';
 
 const out = (ok, msg, status = 200, more = {}) => Response.json({ ok, msg, ...more }, { status, headers: { 'Cache-Control': 'no-store' } });
 
@@ -46,6 +47,8 @@ const api = async (req, env, ctx) => {
 const route = async (req, env, ctx, url) => {
   if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return Response.redirect(url, 301); }
   if (url.pathname === '/api') return api(req, env, ctx);
+  if (url.pathname === '/admin/dars') return teacher(req, env, url);
+  if (/^\/dars(\/|$)/.test(url.pathname)) return dars(req, env, url);
   if (url.pathname === '/admin') return admin(req, env, url);
   const type = { 'Content-Type': 'text/html; charset=utf-8' };
   if (/^\/kurs\/?$/i.test(url.pathname)) {

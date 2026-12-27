@@ -5,6 +5,8 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
   // ID maxfiy emas: bazaga faqat Cloudflare akkaunti orqali kiriladi.
-  "d1_databases": [{ "binding": "DB", "database_name": "saidazimsulaymanov", "database_id": "73441d07-c4e3-46ab-ba8d-1d73daa224d4" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "saidazimsulaymanov", "database_id": "73441d07-c4e3-46ab-ba8d-1d73daa224d4" },
+    // Onlayn dars bazasi: Yevropa Ittifoqi hududida saqlanadi (jurisdiction: eu).
+    { "binding": "DARS", "database_name": "onlayn-dars", "database_id": "9496c27b-c354-47fb-813d-3a53e394bfc1" }],
   "observability": { "enabled": true }
 }

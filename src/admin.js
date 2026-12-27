@@ -11,25 +11,37 @@ article p{margin:6px 0;overflow-wrap:anywhere;white-space:pre-line}.act{display:
 small{color:#53647a;font-size:14px}label{display:block;font-weight:600;margin:16px 0 6px}
 input,textarea{width:100%;padding:12px;border:1px solid #8697ab;border-radius:6px;font:inherit}
 button{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#0f1824;color:#fff;font:600 15px Geologica,sans-serif;cursor:pointer}button.del{background:#fff;color:#b02a0c;border:1px solid #b02a0c}
-.msg{padding:12px 16px;border-radius:6px;background:#d5eedd}.bad{background:#ffdcd3}.box{max-width:420px;margin:8vh auto}`;
+.msg{padding:12px 16px;border-radius:6px;background:#d5eedd}.bad{background:#ffdcd3}.box{max-width:420px;margin:8vh auto}
+h2{font-size:19px;margin:0 0 10px}.wide{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid #dbe2ea}
+input[type=checkbox]{width:22px;height:22px;margin:0;vertical-align:middle}.tick{display:flex;gap:10px;align-items:center}.st{padding:12px 0;border-bottom:1px solid #dbe2ea}code{font:600 17px ui-monospace,monospace;background:#eef2f6;padding:3px 8px;border-radius:4px;user-select:all}
+.b{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;background:#0f1824;color:#fff;text-decoration:none;font-weight:600}pre{white-space:pre-wrap;background:#eef2f6;padding:12px;border-radius:6px}.prev li{margin-bottom:14px}.prev span{margin-right:12px}.yes{font-weight:700;color:#1d6b38}
+.fr{display:inline-grid;justify-items:center;vertical-align:middle;line-height:1.15;margin:0 3px!important}.fr>*{margin:0!important}.fr>*+*{border-top:2px solid;padding:0 4px;justify-self:stretch;text-align:center}.rt::before{content:'√';margin-left:-.02em}.rt{margin:0!important}`;
 const TABS = { arizalar: 'Arizalar', izohlar: 'Izohlar', matnlar: 'Matnlar' };
 const LIFE = 30 * 86400;
 
-const html = (body, status = 200) => new Response(`<!DOCTYPE html>
+export const html = (body, status = 200) => new Response(`<!DOCTYPE html>
 <html lang="uz"><head><meta charset="utf-8"><title>Admin panel</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="icon" href="/assets/favicon.png"><style>${CSS}</style></head><body>${body}<script src="/assets/admin.js"></script></body></html>`,
   { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 const go = (to, cookie) => new Response(null, { status: 303, headers: { Location: to, ...(cookie !== undefined && { 'Set-Cookie': `admin=${cookie}; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${cookie ? LIFE : 0}` }) } });
 
-export const admin = async (req, env, url) => {
+// Ustoz kirganmi? Admin panel va onlayn dars paneli shu tekshiruvdan foydalanadi.
+export const who = async (req, env) => {
   const pass = env.ADMIN_PASSWORD ?? '';
-  if (pass.length < 8) return html('<main class="box"><h1>Parol qöyilmagan</h1><p>Cloudflare panelida şu Worker uçun <b>ADMIN_PASSWORD</b> nomli maxfiy qiymat (Secret) qöşing. Kamida 8 ta belgi bölsin.</p></main>', 503);
-
+  if (pass.length < 8) return { inside: false, csrf: '' };
   // Cookie: "muddat.imzo". Kalit parolning o'zi, shuning uchun parol almashsa barcha eski kirishlar bekor bo'ladi.
   const cookie = /(?:^|;\s*)admin=(\d+)\.([0-9a-f]{64})/.exec(req.headers.get('Cookie') ?? '');
   const inside = !!cookie && +cookie[1] > now() && same(cookie[2], await hmac(pass, 'kirish:' + cookie[1]));
   const csrf = inside ? await hmac(pass, 'csrf:' + cookie[1]) : '';
+  return { inside, csrf };
+};
+
+export const admin = async (req, env, url) => {
+  const pass = env.ADMIN_PASSWORD ?? '';
+  if (pass.length < 8) return html('<main class="box"><h1>Parol qöyilmagan</h1><p>Cloudflare panelida şu Worker uçun <b>ADMIN_PASSWORD</b> nomli maxfiy qiymat (Secret) qöşing. Kamida 8 ta belgi bölsin.</p></main>', 503);
+
+  const { inside, csrf } = await who(req, env);
   const tab = Object.hasOwn(TABS, url.searchParams.get('t') ?? '') ? url.searchParams.get('t') : 'arizalar';
   const d = await db(env);
   let err = '', form = null;
@@ -83,5 +95,5 @@ export const admin = async (req, env, url) => {
       + Object.entries(FIELDS).map(([k, [label, , long]]) => { const v = h(err ? p(k) : c[k]); return `<label for="${k}">${h(uz(label))}</label>` + (long ? `<textarea id="${k}" name="${k}" rows="4">\n${v}</textarea>` : `<input id="${k}" name="${k}" value="${v}">`); }).join('')
       + '<p><button>Saqlaş</button></p></form>';
   }
-  return html(`<header><div>${Object.entries(TABS).map(([k, l]) => `<a href="/admin?t=${k}"${k === tab ? ' class="on"' : ''}>${l}${k === 'arizalar' ? ` (${n} yangi)` : ''}</a>`).join('')}<a href="/" target="_blank">Saytni köriş</a>${btn('logout', 0, 'Çiqiş')}</div></header><main>${msg}${body}</main>`);
+  return html(`<header><div>${Object.entries(TABS).map(([k, l]) => `<a href="/admin?t=${k}"${k === tab ? ' class="on"' : ''}>${l}${k === 'arizalar' ? ` (${n} yangi)` : ''}</a>`).join('')}<a href="/admin/dars">Onlayn dars</a><a href="/" target="_blank">Saytni köriş</a>${btn('logout', 0, 'Çiqiş')}</div></header><main>${msg}${body}</main>`);
 };
